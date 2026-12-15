@@ -94,7 +94,7 @@ Return only the JSON object.
 
 <!-- END PROMPT -->
 
-**User message**: `Source channel: <email | web_form | support_portal>` followed by the customer's text inside `<customer_message>` tags (any copy of that tag typed by the customer is stripped first).
+**User message**: `Source channel: <email | web_form | support_portal>` followed by the first 8,000 characters of the customer's text inside `<customer_message>` tags (any copy of that tag typed by the customer is stripped first). The reply is capped at 4,000 tokens.
 
 **Output**: strict JSON schema, [`prompts/classification.schema.json`](../prompts/classification.schema.json). Every key is fixed, every label is an enum, and `summary` is the last field.
 
@@ -116,3 +116,11 @@ Return only the JSON object.
 
 ### Sources
 [OpenAI prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering) and [Gemini prompting strategies](https://ai.google.dev/gemini-api/docs/prompting-strategies) (section order, multiple-choice labels, cacheable prefix); [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/use-xml-tags) (XML-delimited data, giving reasons, 3–5 examples); [prompt sensitivity study](https://arxiv.org/html/2602.04297) (label definitions); [Spotlighting](https://arxiv.org/abs/2403.14720) (fencing untrusted text); [Xiong et al.](https://arxiv.org/html/2306.13063v1) (verbalised confidence is overconfident); [RFC 3834](https://www.rfc-editor.org/rfc/rfc3834) (auto-reply headers).
+
+### Version history
+
+| Version | Change | What the eval showed |
+|---|---|---|
+| v1 | Baseline prompt | Gemini sent the outage sample to Support as "needs info" (80% routing on the samples) |
+| v2 | Clarified three vague rules: what "needs info" means, which category a security problem gets, and that "we" means the organisation | Both models 100% on the samples. Frozen, then the held-out test set was run once: luna 94%, Gemini 83% |
+| v3 | "needs info" now means only that the category can't be told (missing details go in the summary); one definition per category; examples wrapped in tags; team list generated from config. In code, wide impact now applies to bugs and outages only | Final results in METRICS.md |

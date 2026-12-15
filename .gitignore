@@ -5,3 +5,6 @@ __pycache__/
 .n8n-io/
 eval/results/*
 !eval/results/.gitkeep
+!eval/results/20261216-191516/
+!eval/results/20261216-191541/
+!eval/results/20261216-191621/

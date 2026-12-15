@@ -48,6 +48,11 @@
     "default_provider": "openai",
     "temperature": 0
   },
+  "limits": {
+    "_note": "Cost guards. The model reads at most max_message_chars of a message; the full text is kept in the record. 8000 is a safe starting value, not measured (the samples are 100-300 characters): set it from the real length distribution once there is traffic. max_output_tokens caps the reply, reasoning included (a normal reply is about 250).",
+    "max_message_chars": 8000,
+    "max_output_tokens": 4000
+  },
   "providers": {
     "openai": {
       "base_url": "https://api.openai.com/v1",
@@ -67,7 +72,7 @@
     }
   },
   "google_sheet": {
-    "_note": "Spreadsheet holding every processed ticket, one row each. The workflow appends to this tab (the full log); one tab per queue shows that queue's rows sorted by priority (see README, Queue tabs). The ID is the part of the sheet URL between /d/ and /edit.",
+    "_note": "Spreadsheet holding every processed ticket, one row each. The workflow appends to this tab (the full log); one tab per queue shows that queue's rows sorted by priority (see docs/SETUP.md, Queue tabs). The ID is the part of the sheet URL between /d/ and /edit.",
     "id": "1u2RWnBjzpR8BDWc6sh8tN4SuC7eWlCBdwasoxyrTNZk",
     "tab": "Records"
   },

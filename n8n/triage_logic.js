@@ -108,6 +108,11 @@ function normalizeEnvelope(raw, nowIso) {
   };
   const auto_reply = isAutoReply(body.headers);
 
+  // One time format for every channel: UTC ISO. The form sends local time with an
+  // offset, Gmail its own date; anything unparseable falls back to arrival time.
+  const parsed = Date.parse(receivedAt);
+  receivedAt = Number.isNaN(parsed) ? nowIso : new Date(parsed).toISOString();
+
   return {
     record_id: recordId(source, sender, message, receivedAt, options.run_id),
     delivery_id: deliveryId,
@@ -118,6 +123,15 @@ function normalizeEnvelope(raw, nowIso) {
     auto_reply,
     options,
   };
+}
+
+// Cost guard: the model reads at most maxChars of the message. The full text stays
+// in the record, and the record says when the model saw only the start.
+function modelInput(message, maxChars) {
+  const text = message || '';
+  return text.length > maxChars
+    ? { text: text.slice(0, maxChars), truncated: true }
+    : { text, truncated: false };
 }
 
 // Untrusted text goes inside <customer_message> tags. Strip any tag the
@@ -188,8 +202,8 @@ function validateClassification(c) {
 
 // The model states the disputed amount (whatever the calculation: fees,
 // percentages, differences). Code converts it to USD with the config rate table,
-// so the $500 rule is the same for every currency. Null when there is no amount
-// or the currency is unknown.
+// so the $500 rule is the same for every currency. A missing currency is read as
+// USD; null when there is no amount or the currency is not in the rate table.
 function billingDiscrepancyUSD(c, config) {
   if (!c || typeof c.disputed_amount !== 'number') return null;
   const currency = (c.currency || 'USD').toUpperCase();
@@ -248,14 +262,13 @@ function route(c, config, opts) {
   return { queue, escalated: reasons.length > 0, escalation_reasons: reasons };
 }
 
-// Where the record physically lands (file folder / sheet tab). Not stored: derived.
+// Which sheet tab the record lands in. Not stored: derived.
 function destinationOf(record) {
   if (record.routing.escalated) return 'Escalation';
   if (record.classification && record.classification.category === NOT_A_REQUEST) return 'Noise';
   return record.routing.queue;
 }
 
-// One flat spreadsheet row per record (Google Sheets cannot hold nested JSON).
 // ---------- label-free quality checks (production monitoring) ----------
 
 // Extracted identifiers must be copied from the message. Any identifier that does
@@ -288,8 +301,9 @@ function ticketCostUSD(model, inputTokens, outputTokens, config) {
   return Math.round(((inputTokens * p.input + outputTokens * p.output) / 1e6) * 1e6) / 1e6;
 }
 
+// One flat spreadsheet row per record (Google Sheets cannot hold nested JSON).
 // Column order here is the column order of the Records tab. The queue tabs' formulas
-// (README, "Queue tabs") read destination from column H and priority from column F:
+// (docs/SETUP.md, "Queue tabs") read destination from column H and priority from column F:
 // keep those two in place, or update the formulas.
 function toSheetRow(record) {
   const c = record.classification || {};
@@ -329,7 +343,7 @@ function toSheetRow(record) {
     disputed_amount: val(x.disputed_amount),
     currency: val(x.currency),
     urgency_signals: join(x.urgency_signals),
-    raw_message: record.raw_message,
+    raw_message: sheetMessage(record),
     model: record.meta ? record.meta.model : '',
     prompt_version: record.meta ? record.meta.prompt_version : '',
     latency_ms: record.meta ? record.meta.latency_ms : '',
@@ -339,6 +353,15 @@ function toSheetRow(record) {
     ungrounded_values: record.meta ? join(record.meta.ungrounded_values) : '',
     processed_at: record.meta ? record.meta.processed_at : '',
   };
+}
+
+// A Google Sheets cell holds at most 50,000 characters. The sheet copy of the message
+// says when the model read only the start, and is cut to fit the cell.
+const SHEET_CELL_MAX = 50000;
+function sheetMessage(record) {
+  const cut = record.meta && record.meta.message_truncated;
+  const text = (cut ? '[Too long: the model read only the start of this message] ' : '') + (record.raw_message || '');
+  return text.slice(0, SHEET_CELL_MAX);
 }
 
 // ---------- record assembly ----------
@@ -418,7 +441,7 @@ function fallbackSummary(envelope, c, routing) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    ENUMS, NOT_A_REQUEST, stableId, recordId, dedupeKey, isAutoReply, normalizeEnvelope, fenceMessage, temperatureFor, parseLLMContent,
+    ENUMS, NOT_A_REQUEST, stableId, recordId, dedupeKey, isAutoReply, normalizeEnvelope, modelInput, fenceMessage, temperatureFor, parseLLMContent,
     validateClassification, billingDiscrepancyUSD, route, destinationOf, toSheetRow, buildRecord, fallbackSummary, teamSummary,
     ungroundedValues, ticketCostUSD, autoReplyClassification,
   };

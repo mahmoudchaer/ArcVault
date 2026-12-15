@@ -20,7 +20,7 @@ services:
       # scratch space used by n8n/deploy.mjs to export/import the workflow
       - ./.n8n-io:/files/io
     extra_hosts:
-      # lets the container reach services on the host (mock LLM, Ollama)
+      # lets the container reach services on the host (the mock LLM)
       - "host.docker.internal:host-gateway"
 
 volumes:

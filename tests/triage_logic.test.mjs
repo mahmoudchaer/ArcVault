@@ -166,12 +166,12 @@ test('normalizes webhook, form and Gmail payloads into one envelope', () => {
 });
 
 test('dedupe: a Gmail redelivery is a duplicate; the same text sent twice is not', () => {
-  const gmail = (id, date) => L.normalizeEnvelope({ id, from: 'a@b.com', text: 'Still down', date }, 'now');
+  const gmail = (id, date) => L.normalizeEnvelope({ id, from: 'a@b.com', text: 'Still down', date }, '2026-12-16T12:00:00Z');
   // Same Gmail message delivered twice -> same key.
-  assert.equal(L.dedupeKey(gmail('m1', 'd1')), L.dedupeKey(gmail('m1', 'd1')));
+  assert.equal(L.dedupeKey(gmail('m1', '2026-12-16T10:00:00Z')), L.dedupeKey(gmail('m1', '2026-12-16T10:00:00Z')));
   // Customer sends the same text again -> new Gmail id, new key, new record.
-  assert.notEqual(L.dedupeKey(gmail('m1', 'd1')), L.dedupeKey(gmail('m2', 'd2')));
-  assert.notEqual(gmail('m1', 'd1').record_id, gmail('m2', 'd2').record_id);
+  assert.notEqual(L.dedupeKey(gmail('m1', '2026-12-16T10:00:00Z')), L.dedupeKey(gmail('m2', '2026-12-16T11:00:00Z')));
+  assert.notEqual(gmail('m1', '2026-12-16T10:00:00Z').record_id, gmail('m2', '2026-12-16T11:00:00Z').record_id);
   // Form/webhook without a delivery id: never treated as a duplicate.
   const form = L.normalizeEnvelope({ Email: 'a@b.com', Message: 'Still down' }, 't');
   assert.equal(L.dedupeKey(form), null);
@@ -272,4 +272,31 @@ test('Gmail trigger payload (real shape): envelope fields, message id and auto-r
   assert.equal(L.normalizeEnvelope(gmail({ 'auto-submitted': 'Auto-Submitted: auto-replied' }), 't').auto_reply, true);
   assert.equal(L.normalizeEnvelope(gmail({ 'auto-submitted': 'Auto-Submitted: no' }), 't').auto_reply, false);
   assert.equal(L.normalizeEnvelope(gmail({ precedence: 'Precedence: bulk' }), 't').auto_reply, true);
+});
+
+test('modelInput: a 10,000-character message is cut to the cap; a normal one is untouched', () => {
+  const cap = config.limits.max_message_chars;
+  const long = L.modelInput('x'.repeat(10000), cap);
+  assert.equal(long.truncated, true);
+  assert.equal(long.text.length, cap);
+  const short = L.modelInput('Login fails with 403.', cap);
+  assert.deepEqual(short, { text: 'Login fails with 403.', truncated: false });
+});
+
+test('toSheetRow: a cut message is marked and fits a Google Sheets cell', () => {
+  const env = { record_id: 'r1', source: 'web_form', sender: null, received_at: 't', raw_message: 'x'.repeat(60000) };
+  const routing = L.route(base(), config);
+  const row = L.toSheetRow(L.buildRecord(env, base(), routing, 's', { model: 'm', ungrounded_values: [], message_truncated: true }));
+  assert.ok(row.raw_message.startsWith('[Too long: the model read only the start'));
+  assert.equal(row.raw_message.length, 50000);
+  const normal = L.toSheetRow(L.buildRecord({ ...env, raw_message: 'hi' }, base(), routing, 's', { model: 'm', ungrounded_values: [] }));
+  assert.equal(normal.raw_message, 'hi');
+});
+
+test('normalizeEnvelope: every channel gets received_at in UTC ISO', () => {
+  const now = '2026-12-17T00:00:00.000Z';
+  const form = L.normalizeEnvelope({ Email: 'a@b.c', Message: 'hi', submittedAt: '2026-12-16T19:39:39.745-05:00' }, now);
+  assert.equal(form.received_at, '2026-12-17T00:39:39.745Z');
+  const bad = L.normalizeEnvelope({ message: 'hi', received_at: 'not a date' }, now);
+  assert.equal(bad.received_at, now);
 });

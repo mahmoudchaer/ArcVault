@@ -1,0 +1,108 @@
+{
+  "openai:gpt-6-luna": {
+    "escalation_recall_%": 100.0,
+    "escalation_precision_%": 100.0,
+    "routing_acc_%": 100.0,
+    "cost_weighted_error_per_ticket": 0.0,
+    "category_macro_f1": 1.0,
+    "_category_per_class": {
+      "Billing Issue": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Bug Report": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Feature Request": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Incident/Outage": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Not a request": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Technical Question": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      }
+    },
+    "_confusion": {},
+    "category_acc_%": 100.0,
+    "priority_acc_%": 100.0,
+    "escalation_reasons_acc_%": 100.0,
+    "identifiers_missed": 0,
+    "amounts_missed": 0,
+    "amounts_wrong": 0,
+    "values_invented": 0,
+    "consistency_%": 83.3,
+    "calibration_ece": 0.077,
+    "mean_confidence": 0.923,
+    "auto_route_rate_%": 100.0,
+    "processing_failures": 0,
+    "p50_latency_ms": 3128,
+    "max_latency_ms": 9734,
+    "avg_tokens_per_ticket": 2502,
+    "cost_per_1k_tickets_usd": 0.365,
+    "runs": 36,
+    "passes_bars": false
+  },
+  "gemini:gemini-3.1-flash-lite": {
+    "escalation_recall_%": 100.0,
+    "escalation_precision_%": 80.0,
+    "routing_acc_%": 75.0,
+    "cost_weighted_error_per_ticket": 0.58,
+    "category_macro_f1": 0.933,
+    "_category_per_class": {
+      "Billing Issue": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Bug Report": {
+        "recall_%": 66.7,
+        "f1": 0.8
+      },
+      "Feature Request": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Incident/Outage": {
+        "recall_%": 100.0,
+        "f1": 0.8
+      },
+      "Not a request": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Technical Question": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      }
+    },
+    "_confusion": {
+      "Bug Report -> Incident/Outage": 3
+    },
+    "category_acc_%": 90.0,
+    "priority_acc_%": 100.0,
+    "escalation_reasons_acc_%": 100.0,
+    "identifiers_missed": 0,
+    "amounts_missed": 0,
+    "amounts_wrong": 0,
+    "values_invented": 0,
+    "consistency_%": 83.3,
+    "calibration_ece": 0.202,
+    "mean_confidence": 0.952,
+    "auto_route_rate_%": 100.0,
+    "processing_failures": 0,
+    "p50_latency_ms": 1452,
+    "max_latency_ms": 1959,
+    "avg_tokens_per_ticket": 2286,
+    "cost_per_1k_tickets_usd": 0.828,
+    "runs": 36,
+    "passes_bars": false
+  }
+}

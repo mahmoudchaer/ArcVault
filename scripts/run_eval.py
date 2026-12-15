@@ -1,7 +1,7 @@
 """Run the eval set through the real n8n pipeline and score it, per model.
 
-Every case is POSTed to the n8n webhook with eval=true (records are not written
-to the queues) and a unique run_id (bypasses dedupe). The same workflow,
+Every case is POSTed to the n8n webhook with eval=true (not written to the sheet,
+no duplicate check) and a unique run_id (so each run gets its own record_id). The same workflow,
 prompts and routing code that serve production traffic are what get scored.
 
 Examples:
@@ -299,7 +299,7 @@ def main():
     # Windows consoles and pipes may not default to UTF-8; never crash on a printed character.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", required=True, help="comma list of provider:model, e.g. openai:gpt-5-mini,gemini:gemini-2.5-flash")
+    ap.add_argument("--models", required=True, help="comma list of provider:model, e.g. openai:gpt-6-luna,gemini:gemini-3.1-flash-lite")
     ap.add_argument("--repeats", type=int, default=1, help="runs per case; >1 measures consistency")
     ap.add_argument("--set", default="eval/eval_set.json", help="case file (default: the 5 given samples)")
     ap.add_argument("--cases", default="", help="comma list of case ids (default: all)")

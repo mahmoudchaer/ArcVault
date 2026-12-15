@@ -75,14 +75,17 @@ const model = envelope.options.model || p.default_model;
 const url = p.base_url.replace(/\\/$/, '');
 const requestedTemp = envelope.options.temperature !== null ? envelope.options.temperature : CONFIG.llm.temperature;
 const temperature = temperatureFor(model, requestedTemp, CONFIG);
+const input = modelInput(envelope.raw_message, CONFIG.limits.max_message_chars);
+envelope.message_truncated = input.truncated;
 
 const body = {
   model,
   messages: [
     { role: 'system', content: SYSTEM },
-    { role: 'user', content: 'Source channel: ' + envelope.source + '\\n\\n' + fenceMessage(envelope.raw_message) },
+    { role: 'user', content: 'Source channel: ' + envelope.source + '\\n\\n' + fenceMessage(input.text) },
   ],
   response_format: { type: 'json_schema', json_schema: SCHEMA },
+  max_completion_tokens: CONFIG.limits.max_output_tokens,
 };
 if (temperature !== null) body.temperature = temperature;
 
@@ -142,6 +145,7 @@ const meta = {
   total_tokens: tokens.input + tokens.output,
   cost_usd: ticketCostUSD(d.llm.model, tokens.input, tokens.output, CONFIG),
   ungrounded_values: ungroundedValues(d.envelope.raw_message, d.classification),
+  message_truncated: Boolean(d.envelope.message_truncated),
 };
 if (d.envelope.options.run_id) meta.run_id = d.envelope.options.run_id;
 return { json: buildRecord(d.envelope, d.classification, routing, summary, meta) };
@@ -229,7 +233,7 @@ const nodes = [
   {
     id: uid(), name: 'Gmail Inbox', type: 'n8n-nodes-base.gmailTrigger', typeVersion: 1.2, position: [0, 400],
     disabled: true,
-    notes: 'Reads only unread mail sent to gmail.intake_address in config (a plus-address). Enable after adding a Gmail OAuth2 credential (see README).',
+    notes: 'Reads only unread mail sent to gmail.intake_address in config (a plus-address). Enable after adding a Gmail OAuth2 credential (see docs/SETUP.md).',
     parameters: {
       pollTimes: { item: [{ mode: 'everyMinute' }] }, simple: false,
       filters: { q: `to:${CONFIG_OBJ.gmail.intake_address}`, readStatus: 'unread', includeSpamTrash: false },
@@ -253,7 +257,7 @@ const nodes = [
   {
     id: uid(), name: 'Append to Records Sheet', type: 'n8n-nodes-base.googleSheets', typeVersion: 4.5, position: [2680, 380],
     retryOnFail: true, maxTries: 3, waitBetweenTries: 3000,
-    notes: 'Select your Google Sheets OAuth2 credential here once (see README). One row per ticket in the Records tab.',
+    notes: 'Select your Google Sheets OAuth2 credential here once (see docs/SETUP.md). One row per ticket in the Records tab.',
     parameters: {
       operation: 'append',
       documentId: { __rl: true, mode: 'id', value: CONFIG_OBJ.google_sheet.id },

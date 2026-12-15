@@ -1,6 +1,6 @@
 // Build the workflow and deploy it to the running n8n container, keeping
 // settings made in the editor that the builder cannot know about (the Gmail
-// trigger's OAuth credential, filters and enabled state).
+// trigger's OAuth credential and enabled state; its filter comes from config).
 //
 //   node n8n/deploy.mjs
 //

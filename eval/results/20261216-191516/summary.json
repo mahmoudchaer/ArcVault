@@ -1,0 +1,98 @@
+{
+  "openai:gpt-6-luna": {
+    "escalation_recall_%": 100.0,
+    "escalation_precision_%": 100.0,
+    "routing_acc_%": 100.0,
+    "cost_weighted_error_per_ticket": 0.0,
+    "category_macro_f1": 1.0,
+    "_category_per_class": {
+      "Billing Issue": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Bug Report": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Feature Request": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Incident/Outage": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Technical Question": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      }
+    },
+    "_confusion": {},
+    "category_acc_%": 100.0,
+    "priority_acc_%": 100.0,
+    "escalation_reasons_acc_%": 100.0,
+    "identifiers_missed": 0,
+    "amounts_missed": 0,
+    "amounts_wrong": 0,
+    "values_invented": 0,
+    "consistency_%": 100.0,
+    "calibration_ece": 0.03,
+    "mean_confidence": 0.97,
+    "auto_route_rate_%": 100.0,
+    "processing_failures": 0,
+    "p50_latency_ms": 2813,
+    "max_latency_ms": 5180,
+    "avg_tokens_per_ticket": 2475,
+    "cost_per_1k_tickets_usd": 0.348,
+    "runs": 15,
+    "passes_bars": true
+  },
+  "gemini:gemini-3.1-flash-lite": {
+    "escalation_recall_%": 100.0,
+    "escalation_precision_%": 100.0,
+    "routing_acc_%": 80.0,
+    "cost_weighted_error_per_ticket": 0.6,
+    "category_macro_f1": 1.0,
+    "_category_per_class": {
+      "Billing Issue": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Bug Report": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Feature Request": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Incident/Outage": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      },
+      "Technical Question": {
+        "recall_%": 100.0,
+        "f1": 1.0
+      }
+    },
+    "_confusion": {},
+    "category_acc_%": 100.0,
+    "priority_acc_%": 100.0,
+    "escalation_reasons_acc_%": 100.0,
+    "identifiers_missed": 0,
+    "amounts_missed": 0,
+    "amounts_wrong": 0,
+    "values_invented": 0,
+    "consistency_%": 100.0,
+    "calibration_ece": 0.177,
+    "mean_confidence": 0.977,
+    "auto_route_rate_%": 100.0,
+    "processing_failures": 0,
+    "p50_latency_ms": 1435,
+    "max_latency_ms": 1757,
+    "avg_tokens_per_ticket": 2304,
+    "cost_per_1k_tickets_usd": 0.841,
+    "runs": 15,
+    "passes_bars": false
+  }
+}
