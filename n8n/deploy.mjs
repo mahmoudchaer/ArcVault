@@ -29,12 +29,17 @@ try {
   let live = JSON.parse(readFileSync(path(LIVE), 'utf8'));
   live = Array.isArray(live) ? live[0] : live;
   const keptParts = [];
-  // Gmail trigger: keep the whole live node (credential, filters, enabled state).
+  // Gmail trigger: keep the live credential and enabled state; filters come from
+  // config (gmail.intake_address). Without an address it is forced off, so the
+  // whole inbox is never sent to the LLM.
   const liveGmail = live.nodes.find((n) => n.type === 'n8n-nodes-base.gmailTrigger');
   const i = built.nodes.findIndex((n) => n.type === 'n8n-nodes-base.gmailTrigger');
   if (liveGmail && i >= 0) {
-    built.nodes[i] = { ...liveGmail, name: built.nodes[i].name, position: built.nodes[i].position };
-    keptParts.push(`Gmail node (credential: ${liveGmail.credentials ? 'yes' : 'no'}, enabled: ${!liveGmail.disabled})`);
+    const hasAddress = Boolean(config.gmail?.intake_address);
+    if (liveGmail.credentials) built.nodes[i].credentials = liveGmail.credentials;
+    built.nodes[i].disabled = !hasAddress || Boolean(liveGmail.disabled);
+    if (!hasAddress && !liveGmail.disabled) console.warn('gmail.intake_address is empty in config: Gmail trigger disabled.');
+    keptParts.push(`Gmail node (credential: ${liveGmail.credentials ? 'yes' : 'no'}, enabled: ${!built.nodes[i].disabled}, filter: ${built.nodes[i].parameters.filters.q})`);
   }
   // Any other node: keep only the credential selected in the editor (e.g. Google Sheets).
   for (const node of built.nodes) {

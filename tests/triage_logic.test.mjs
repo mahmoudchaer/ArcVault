@@ -251,3 +251,25 @@ test('wide impact escalates problems only, not requests many users want', () => 
   const bug = L.route({ ...base(), category: 'Bug Report', reported_scope: 'multiple_users' }, config);
   assert.deepEqual(codes(bug), ['WIDE_IMPACT']);
 });
+
+test('Gmail trigger payload (real shape): envelope fields, message id and auto-reply headers', () => {
+  // Shape copied from a real n8n Gmail trigger execution: headers are lower-case
+  // keys with "Name: value" strings; id is the Gmail message id.
+  const gmail = (extraHeaders) => ({
+    id: '1a2810875e4a4097',
+    from: { value: [{ address: 'customer@example.com' }] },
+    subject: "Can't log in - 403 error",
+    text: 'I keep getting a 403 error.',
+    date: '2026-12-16T22:45:43.000Z',
+    headers: { 'message-id': 'Message-ID: <abc@mail.gmail.com>', from: 'From: Customer <customer@example.com>', ...extraHeaders },
+  });
+  const env = L.normalizeEnvelope(gmail({}), 't');
+  assert.equal(env.source, 'email');
+  assert.equal(env.sender, 'customer@example.com');
+  assert.equal(env.delivery_id, '1a2810875e4a4097');
+  assert.ok(env.raw_message.startsWith("Subject: Can't log in - 403 error"));
+  assert.equal(env.auto_reply, false);
+  assert.equal(L.normalizeEnvelope(gmail({ 'auto-submitted': 'Auto-Submitted: auto-replied' }), 't').auto_reply, true);
+  assert.equal(L.normalizeEnvelope(gmail({ 'auto-submitted': 'Auto-Submitted: no' }), 't').auto_reply, false);
+  assert.equal(L.normalizeEnvelope(gmail({ precedence: 'Precedence: bulk' }), 't').auto_reply, true);
+});

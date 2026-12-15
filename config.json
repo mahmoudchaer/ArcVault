@@ -71,6 +71,10 @@
     "id": "1u2RWnBjzpR8BDWc6sh8tN4SuC7eWlCBdwasoxyrTNZk",
     "tab": "Records"
   },
+  "gmail": {
+    "_note": "Gmail trigger reads only mail sent to this plus-address (e.g. yourname+arcvault@gmail.com), unread only. Empty = trigger stays disabled so the whole inbox is never sent to the LLM.",
+    "intake_address": "mahmoudchaerps+arcvault@gmail.com"
+  },
   "pricing_per_1m_tokens": {
     "_note": "USD per 1M tokens, input/output, from third-party price aggregators (approximate). Used for cost_usd on every record.",
     "gpt-6-luna": {

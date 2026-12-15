@@ -229,10 +229,10 @@ const nodes = [
   {
     id: uid(), name: 'Gmail Inbox', type: 'n8n-nodes-base.gmailTrigger', typeVersion: 1.2, position: [0, 400],
     disabled: true,
-    notes: 'Enable after adding a Gmail OAuth2 credential (see README).',
+    notes: 'Reads only unread mail sent to gmail.intake_address in config (a plus-address). Enable after adding a Gmail OAuth2 credential (see README).',
     parameters: {
       pollTimes: { item: [{ mode: 'everyMinute' }] }, simple: false,
-      filters: {},
+      filters: { q: `to:${CONFIG_OBJ.gmail.intake_address}`, readStatus: 'unread', includeSpamTrash: false },
       options: {},
     },
   },
