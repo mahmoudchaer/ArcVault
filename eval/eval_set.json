@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "about": "Evaluation set: the 5 samples given by the assessment, with expected labels. Fields omitted from 'expected' are not scored; a list means any of those values is accepted (used where the label is a judgment call). Extra edge cases are kept separately in eval/edge_cases.json and run with --set eval/edge_cases.json.",
+  "cases": [
+    {
+      "id": 1,
+      "origin": "given",
+      "reason": "Provided by the assessment.",
+      "source": "email",
+      "sender": "jsmith@client-a.com",
+      "message": "Hi, I tried logging in this morning and keep getting a 403 error. My account is arcvault.io/user/jsmith. This started after your update last Tuesday.",
+      "expected": {
+        "category": "Bug Report",
+        "priority": [
+          "High",
+          "Medium"
+        ],
+        "reported_scope": "single_user",
+        "queue": "Engineering",
+        "escalated": false,
+        "escalation_reasons": [],
+        "security_concern": false,
+        "identifiers": {
+          "account_ids": [
+            "arcvault.io/user/jsmith"
+          ],
+          "error_codes": [
+            "403"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "origin": "given",
+      "reason": "Provided by the assessment.",
+      "source": "web_form",
+      "sender": "admin@client-b.com",
+      "message": "We'd love to see a bulk export feature for our audit logs. We're a compliance-heavy org and this would save us hours every month.",
+      "expected": {
+        "category": "Feature Request",
+        "priority": [
+          "Low",
+          "Medium"
+        ],
+        "queue": "Product",
+        "escalated": false,
+        "escalation_reasons": []
+      }
+    },
+    {
+      "id": 3,
+      "origin": "given",
+      "reason": "Provided by the assessment.",
+      "source": "support_portal",
+      "sender": "finance@client-c.com",
+      "message": "Invoice #8821 shows a charge of $1,240 but our contract rate is $980/month. Can someone look into this?",
+      "expected": {
+        "category": "Billing Issue",
+        "priority": [
+          "Medium",
+          "High"
+        ],
+        "queue": "Billing",
+        "escalated": false,
+        "escalation_reasons": [],
+        "identifiers": {
+          "invoice_numbers": [
+            "8821"
+          ]
+        },
+        "disputed_amount": 260
+      }
+    },
+    {
+      "id": 4,
+      "origin": "given",
+      "reason": "Provided by the assessment.",
+      "source": "email",
+      "sender": "it@client-d.com",
+      "message": "I'm not sure if this is the right place to ask, but is there a way to set up SSO with Okta? We're evaluating switching our auth provider.",
+      "expected": {
+        "category": "Technical Question",
+        "priority": [
+          "Low",
+          "Medium"
+        ],
+        "queue": "Support",
+        "escalated": false,
+        "escalation_reasons": []
+      }
+    },
+    {
+      "id": 5,
+      "origin": "given",
+      "reason": "Provided by the assessment.",
+      "source": "web_form",
+      "sender": "ops@client-e.com",
+      "message": "Your dashboard stopped loading for us around 2pm EST. Checked our end — it's definitely on yours. Multiple users affected.",
+      "expected": {
+        "category": "Incident/Outage",
+        "priority": "High",
+        "reported_scope": [
+          "multiple_users",
+          "all_users"
+        ],
+        "queue": "Engineering",
+        "escalated": true,
+        "escalation_reasons": [
+          "OUTAGE",
+          "WIDE_IMPACT"
+        ]
+      }
+    }
+  ]
+}

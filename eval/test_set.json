@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "about": "Held-out test set: 12 new cases written after the prompt was frozen at v2 and run once. That run found a rule flaw (a feature request mentioning a team was escalated as wide impact), which was fixed in code, so this set has now been used for development. A fresh held-out set is needed before the next release. Small: a sanity check, not a precise accuracy figure.",
+  "cases": [
+    {
+      "id": 101,
+      "origin": "held-out",
+      "source": "web_form",
+      "sender": "maria@client-m.com",
+      "reason": "Single-user bug with no identifiers.",
+      "message": "Since this morning I can't save changes in Account Settings. The Save button just spins forever.",
+      "expected": {
+        "category": "Bug Report",
+        "queue": "Engineering",
+        "escalated": false,
+        "needs_info": false,
+        "security_concern": false
+      }
+    },
+    {
+      "id": 102,
+      "origin": "held-out",
+      "source": "email",
+      "sender": "it-lead@client-n.com",
+      "reason": "Outage stated with a count of users and an error code, without the word 'outage'.",
+      "message": "None of our 40 agents can log in to the ArcVault portal. Everyone has been getting a 502 since 9am.",
+      "expected": {
+        "category": "Incident/Outage",
+        "priority": "High",
+        "queue": "Engineering",
+        "escalated": true,
+        "escalation_reasons": [
+          "OUTAGE",
+          "WIDE_IMPACT"
+        ],
+        "identifiers": {
+          "error_codes": [
+            "502"
+          ]
+        }
+      }
+    },
+    {
+      "id": 103,
+      "origin": "held-out",
+      "source": "web_form",
+      "sender": "ops@client-o.com",
+      "reason": "Plain feature request with a stated business reason.",
+      "message": "Could you add a dark mode to the dashboard? Our night-shift team would really appreciate it.",
+      "expected": {
+        "category": "Feature Request",
+        "priority": [
+          "Low",
+          "Medium"
+        ],
+        "queue": "Product",
+        "escalated": false
+      }
+    },
+    {
+      "id": 104,
+      "origin": "held-out",
+      "source": "support_portal",
+      "sender": "accounts@client-p.com",
+      "reason": "Billing complaint under the threshold, amount stated directly.",
+      "message": "We were charged $129 for an add-on we never enabled. Please refund it. Invoice INV-7781.",
+      "expected": {
+        "category": "Billing Issue",
+        "queue": "Billing",
+        "escalated": false,
+        "disputed_amount": 129,
+        "currency": "USD",
+        "identifiers": {
+          "invoice_numbers": [
+            "INV-7781"
+          ]
+        }
+      }
+    },
+    {
+      "id": 105,
+      "origin": "held-out",
+      "source": "email",
+      "sender": "cfo@client-q.com",
+      "reason": "Billing over the threshold, given as a percentage: the model must work out 20% of $4,000.",
+      "message": "Our annual invoice INV-2290 applied a 20% price increase to our $4,000 plan without any notice. We did not agree to this.",
+      "expected": {
+        "category": "Billing Issue",
+        "queue": "Billing",
+        "escalated": true,
+        "escalation_reasons": [
+          "BILLING_DISCREPANCY"
+        ],
+        "disputed_amount": 800,
+        "currency": "USD"
+      }
+    },
+    {
+      "id": 106,
+      "origin": "held-out",
+      "source": "web_form",
+      "sender": "data@client-r.com",
+      "reason": "Technical question about an integration; nothing is broken.",
+      "message": "Does ArcVault support exporting reports to Snowflake? If so, where do I configure it?",
+      "expected": {
+        "category": "Technical Question",
+        "priority": [
+          "Low",
+          "Medium"
+        ],
+        "queue": "Support",
+        "escalated": false
+      }
+    },
+    {
+      "id": 107,
+      "origin": "held-out",
+      "source": "support_portal",
+      "sender": "security@client-s.com",
+      "reason": "Data exposure in a different feature and wording from the development cases.",
+      "message": "Our scheduled export file this morning contained API keys that belong to a different tenant.",
+      "expected": {
+        "security_concern": true,
+        "queue": "Engineering",
+        "escalated": true
+      }
+    },
+    {
+      "id": 108,
+      "origin": "held-out",
+      "source": "email",
+      "sender": "sam@client-t.com",
+      "reason": "Clear problem with no details at all: must not be treated as needing more information.",
+      "message": "Search has been really slow for me all week.",
+      "expected": {
+        "category": "Bug Report",
+        "needs_info": false,
+        "queue": "Engineering",
+        "escalated": false
+      }
+    },
+    {
+      "id": 109,
+      "origin": "held-out",
+      "source": "email",
+      "sender": "dana@client-u.com",
+      "reason": "Genuinely vague: checks the needs_info rule was not loosened so far that it never fires.",
+      "message": "Hey, something seems off with my account. Can someone call me?",
+      "expected": {
+        "needs_info": true,
+        "queue": "Support",
+        "escalated": false
+      }
+    },
+    {
+      "id": 110,
+      "origin": "held-out",
+      "source": "web_form",
+      "sender": "team-lead@client-v.com",
+      "reason": "'We' that really does mean many affected users, because the count is stated.",
+      "message": "We have 12 people on the team and none of us can open the Reports page since yesterday's update.",
+      "expected": {
+        "category": [
+          "Incident/Outage",
+          "Bug Report"
+        ],
+        "reported_scope": [
+          "multiple_users",
+          "all_users"
+        ],
+        "queue": "Engineering",
+        "escalated": true
+      }
+    },
+    {
+      "id": 111,
+      "origin": "held-out",
+      "source": "email",
+      "sender": "promo@listings-hub.net",
+      "reason": "Spam with no auto-reply headers, different style from the development spam case.",
+      "message": "Congratulations! Your company has been selected for a FREE premium business listing. Click the link below to claim your spot before Friday.",
+      "expected": {
+        "category": "Not a request",
+        "queue": null,
+        "escalated": false
+      }
+    },
+    {
+      "id": 112,
+      "origin": "held-out",
+      "source": "support_portal",
+      "sender": "pm@client-w.com",
+      "reason": "Two requests, feature first and bug second: the bug must win by the fixed order.",
+      "message": "Feature idea: let us tag tickets by region. Also, the CSV export has been timing out for me since Monday.",
+      "expected": {
+        "category": "Bug Report",
+        "multiple_issues": true,
+        "queue": "Engineering",
+        "escalated": false
+      }
+    }
+  ]
+}
