@@ -1,0 +1,60 @@
+{
+  "name": "ticket_classification",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "category",
+      "priority",
+      "reported_scope",
+      "security_concern",
+      "needs_info",
+      "multiple_issues",
+      "confidence",
+      "core_issue",
+      "identifiers",
+      "disputed_amount",
+      "currency",
+      "urgency_signals",
+      "summary"
+    ],
+    "properties": {
+      "category": {
+        "type": "string",
+        "enum": ["Bug Report", "Feature Request", "Billing Issue", "Technical Question", "Incident/Outage", "Not a request"]
+      },
+      "priority": {
+        "type": ["string", "null"],
+        "enum": ["Low", "Medium", "High", null]
+      },
+      "reported_scope": {
+        "type": ["string", "null"],
+        "enum": ["single_user", "multiple_users", "all_users", "unknown", null]
+      },
+      "security_concern": { "type": "boolean" },
+      "needs_info": { "type": "boolean" },
+      "multiple_issues": { "type": "boolean" },
+      "confidence": {
+        "type": "number",
+        "description": "0.0-1.0 probability that the category is correct."
+      },
+      "core_issue": { "type": ["string", "null"] },
+      "identifiers": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["account_ids", "invoice_numbers", "error_codes", "other"],
+        "properties": {
+          "account_ids": { "type": "array", "items": { "type": "string" } },
+          "invoice_numbers": { "type": "array", "items": { "type": "string" } },
+          "error_codes": { "type": "array", "items": { "type": "string" } },
+          "other": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "disputed_amount": { "type": ["number", "null"] },
+      "currency": { "type": ["string", "null"] },
+      "urgency_signals": { "type": "array", "items": { "type": "string" } },
+      "summary": { "type": ["string", "null"] }
+    }
+  }
+}

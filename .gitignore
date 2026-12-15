@@ -1,0 +1,7 @@
+.env
+node_modules/
+__pycache__/
+.DS_Store
+.n8n-io/
+eval/results/*
+!eval/results/.gitkeep

@@ -1,0 +1,27 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-3.6.4}
+    container_name: arcvault-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file: .env
+    environment:
+      - GENERIC_TIMEZONE=America/New_York
+      - TZ=America/New_York
+      # File nodes may only read/write under /files
+      - N8N_RESTRICT_FILE_ACCESS_TO=/files
+      # The LLM HTTP nodes read API keys from the environment (.env holds only secrets)
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # scratch space used by n8n/deploy.mjs to export/import the workflow
+      - ./.n8n-io:/files/io
+    extra_hosts:
+      # lets the container reach services on the host (mock LLM, Ollama)
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  n8n_data:

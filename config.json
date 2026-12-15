@@ -1,0 +1,85 @@
+{
+  "version": "1.0",
+  "prompt_version": 3,
+  "_prompt_version_note": "Bump by 1 on any change to prompts/classify.md or the schema, so every record says which prompt produced it. History: docs/PROMPTS.md.",
+  "category_to_queue": {
+    "Bug Report": "Engineering",
+    "Incident/Outage": "Engineering",
+    "Feature Request": "Product",
+    "Billing Issue": "Billing",
+    "Technical Question": "Support"
+  },
+  "needs_info_queue": "Support",
+  "thresholds": {
+    "low_confidence": 0.7,
+    "noise_min_confidence": 0.85,
+    "billing_discrepancy_usd": 500
+  },
+  "wide_impact_scopes": [
+    "multiple_users",
+    "all_users"
+  ],
+  "wide_impact_categories": [
+    "Bug Report",
+    "Incident/Outage"
+  ],
+  "_wide_impact_note": "WIDE_IMPACT only applies to problems. Many users wanting a feature or asking a question is not an incident.",
+  "fx_to_usd": {
+    "_note": "Static approximate rates for the threshold check only. Production would use a live FX source.",
+    "USD": 1.0,
+    "CAD": 0.72,
+    "EUR": 1.08,
+    "GBP": 1.27,
+    "AUD": 0.66
+  },
+  "models_without_temperature": {
+    "_note": "Reasoning models: leave temperature at the provider default. OpenAI GPT-5/6 and o-series reject a custom value; Google recommends the default for Gemini 3. Prefix match.",
+    "prefixes": [
+      "gpt-5",
+      "gpt-6",
+      "o1",
+      "o3",
+      "o4",
+      "gemini-3"
+    ]
+  },
+  "llm": {
+    "_note": "Used when a request does not override provider/model (the eval runner overrides per request). API keys stay in .env; key_env names the variable.",
+    "default_provider": "openai",
+    "temperature": 0
+  },
+  "providers": {
+    "openai": {
+      "base_url": "https://api.openai.com/v1",
+      "key_env": "OPENAI_API_KEY",
+      "default_model": "gpt-6-luna"
+    },
+    "gemini": {
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "key_env": "GEMINI_API_KEY",
+      "default_model": "gemini-3.1-flash-lite"
+    },
+    "mock": {
+      "base_url": "http://host.docker.internal:8787/v1",
+      "key_env": "OPENAI_API_KEY",
+      "default_model": "mock-model",
+      "_note": "tests/mock_llm.py, wiring tests only"
+    }
+  },
+  "google_sheet": {
+    "_note": "Spreadsheet holding every processed ticket, one row each. The workflow appends to this tab (the full log); one tab per queue shows that queue's rows sorted by priority (see README, Queue tabs). The ID is the part of the sheet URL between /d/ and /edit.",
+    "id": "1u2RWnBjzpR8BDWc6sh8tN4SuC7eWlCBdwasoxyrTNZk",
+    "tab": "Records"
+  },
+  "pricing_per_1m_tokens": {
+    "_note": "USD per 1M tokens, input/output, from third-party price aggregators (approximate). Used for cost_usd on every record.",
+    "gpt-6-luna": {
+      "input": 0.1,
+      "output": 0.5
+    },
+    "gemini-3.1-flash-lite": {
+      "input": 0.25,
+      "output": 1.5
+    }
+  }
+}
